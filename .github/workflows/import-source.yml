@@ -1,0 +1,37 @@
+name: Import project source
+on:
+  push:
+    paths:
+      - ".github/workflows/import-source.yml"
+permissions:
+  contents: write
+  actions: read
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Download project archive from temporary Dropbox URL
+        env:
+          ARCHIVE_URL: "https://uc571718facd5c74d7ab42a23ade.dl.dropboxusercontent.com/cd/0/get/DOqipOSw1S2OZqEoBOS5zKh7Yb-zKnWhtTEPwJblDCQ-AkCjvRH-gO506Lr2zPcD_hS0wp9Y-3QAbvJnbsG6RzbO_4QUZx4drzhWVhakTLbwgsPwMxb8QZ5tCZDdj40HWc-8PnYTaSbslch7huujTh1GJmU2ym8sA0BUC03i86e1iA/file?c_luid=9a1a055d"
+        run: |
+          set -euo pipefail
+          curl --fail --location --silent --show-error "$ARCHIVE_URL" -o /tmp/project.zip
+          mkdir -p /tmp/project
+          unzip -q /tmp/project.zip -d /tmp/project
+          ROOT=/tmp/project
+          if [ ! -f "$ROOT/package.json" ]; then
+            CANDIDATE="$(find /tmp/project -mindepth 2 -maxdepth 3 -name package.json -print -quit)"
+            test -n "$CANDIDATE"
+            ROOT="$(dirname "$CANDIDATE")"
+          fi
+          test -f "$ROOT/package.json"
+          rsync -a --delete --exclude='.git' --exclude='node_modules' --exclude='dist' --exclude='.env' "$ROOT/" "$GITHUB_WORKSPACE/"
+          rm -rf "$GITHUB_WORKSPACE/.github/workflows/import-source.yml"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Import Video Detector project source"
+          git push
