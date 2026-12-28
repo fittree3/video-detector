@@ -1,0 +1,6 @@
+{
+  "name": "VidSniff JW7",
+  "description": "ตรวจจับและดึงลิงก์วิดีโอจากทุกเว็บไซต์ พร้อมเครื่องเล่น JW Player 7 แบบป๊อปอัป รองรับทุกนามสกุลไฟล์ ดาวน์โหลดได้ และแก้ไขข้อผิดพลาดอัตโนมัติ",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
